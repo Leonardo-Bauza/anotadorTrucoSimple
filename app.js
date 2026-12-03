@@ -399,31 +399,31 @@
   };
 
   /* ========================================================================
-     5. INSTALACIÓN PWA Y DESCARGA DE ARCHIVO EJECUTABLE PORTABLE (.html)
+     5. INSTALACIÓN DE LA APP (PWA EN CELULAR Y PC)
      ======================================================================== */
+  var installBar = $("installBar");
   var installBtn = $("installBtn");
   var installHint = $("installHint");
   var deferredInstallPrompt = null;
-  var isPortableBuild = Boolean(window.__TRUCO_PORTABLE__);
   var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
     Boolean(navigator && navigator.standalone);
 
-  if (isPortableBuild || isStandalone) {
-    var installBar = $("installBar");
-    if (installBar) installBar.hidden = true;
+  if (isStandalone && installBar) {
+    installBar.hidden = true;
   }
 
   window.addEventListener("beforeinstallprompt", function (ev) {
     ev.preventDefault();
     deferredInstallPrompt = ev;
-    installBtn.textContent = "Instalar app / acceso directo";
+    installBtn.textContent = "Instalar app";
     installHint.textContent = "";
+    if (installBar) installBar.hidden = false;
   });
 
   window.addEventListener("appinstalled", function () {
     deferredInstallPrompt = null;
-    installBtn.textContent = "App instalada (descargar copia)";
-    installHint.textContent = "Acceso directo creado en tu dispositivo.";
+    installHint.textContent = "App instalada en tu dispositivo.";
+    if (installBar) installBar.hidden = true;
   });
 
   function isAppleMobile() {
@@ -431,85 +431,19 @@
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   }
 
-  function triggerDownload(filename, htmlContent) {
-    var blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () {
-      URL.revokeObjectURL(url);
-    }, 1000);
-  }
-
-  function downloadPortableHtml() {
-    if (location.protocol === "file:") {
+  function showManualInstallHint() {
+    if (location.protocol === "file:" || !window.isSecureContext) {
       installHint.textContent =
-        "Estás abriendo los archivos directo desde la carpeta. Subilo a HTTPS o localhost para instalar o descargar la versión portable.";
+        "Para instalar la app en el celular, debe estar publicada en HTTPS (o abierta en localhost).";
       return;
     }
-
-    installBtn.disabled = true;
-    installHint.textContent = "Preparando archivo portable...";
-
-    Promise.all([
-      fetch("style.css").then(function (r) {
-        if (!r.ok) throw new Error("css");
-        return r.text();
-      }),
-      fetch("app.js").then(function (r) {
-        if (!r.ok) throw new Error("js");
-        return r.text();
-      })
-    ]).then(function (parts) {
-      var cssText = parts[0];
-      var jsText = parts[1].replace(/<\/script>/gi, "<\\/script>");
-      var clone = document.documentElement.cloneNode(true);
-
-      // Limpiar estado dinámico actual del DOM clonado para que arranque limpio al abrirse
-      var clonedBoard = clone.querySelector("#board");
-      if (clonedBoard) clonedBoard.innerHTML = "";
-      var clonedOverlay = clone.querySelector("#victoryOverlay");
-      if (clonedOverlay) clonedOverlay.setAttribute("hidden", "");
-      var clonedSheet = clone.querySelector("#whatsappSheet");
-      if (clonedSheet) clonedSheet.setAttribute("hidden", "");
-      var clonedInstallBar = clone.querySelector("#installBar");
-      if (clonedInstallBar) clonedInstallBar.remove();
-
-      // Reemplazar referencias externas por estilo y script embebidos
-      [].slice.call(clone.querySelectorAll('link[rel="stylesheet"], link[rel="manifest"], link[rel="icon"], link[rel="apple-touch-icon"], script[src]')).forEach(function (node) {
-        node.remove();
-      });
-
-      var head = clone.querySelector("head");
-      var styleEl = document.createElement("style");
-      styleEl.textContent = cssText;
-      head.appendChild(styleEl);
-
-      var body = clone.querySelector("body");
-      var flagScript = document.createElement("script");
-      flagScript.textContent = "window.__TRUCO_PORTABLE__=true;";
-      body.appendChild(flagScript);
-
-      var scriptEl = document.createElement("script");
-      scriptEl.textContent = jsText;
-      body.appendChild(scriptEl);
-
-      var fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
-      triggerDownload("Anotador-de-Truco.html", fullHtml);
-
-      installHint.textContent = isAppleMobile()
-        ? "Descargado. En iPhone/iPad también podés usar Compartir → Agregar a pantalla de inicio."
-        : "Descargado Anotador-de-Truco.html: abrilo desde tu PC o celular sin internet.";
-    }).catch(function () {
+    if (isAppleMobile()) {
       installHint.textContent =
-        "No se pudo generar la descarga automática. Verificá abrir la app desde HTTPS o localhost.";
-    }).finally(function () {
-      installBtn.disabled = false;
-    });
+        "En iPhone/iPad: tocá el botón Compartir del navegador y elegí “Agregar a pantalla de inicio”.";
+      return;
+    }
+    installHint.textContent =
+      "Abrí el menú del navegador (⋮) y tocá “Instalar app” o “Agregar a la pantalla principal”.";
   }
 
   installBtn.onclick = function () {
@@ -517,22 +451,21 @@
       deferredInstallPrompt.prompt();
       deferredInstallPrompt.userChoice.then(function (choice) {
         if (choice && choice.outcome === "accepted") {
-          installHint.textContent = "Instalando acceso directo...";
+          installHint.textContent = "Instalando app...";
         } else {
-          installBtn.textContent = "Descargar copia portable";
-          installHint.textContent = "Instalación cancelada. Si preferís, podés descargar la copia portable.";
+          installHint.textContent = "Instalación cancelada.";
         }
         deferredInstallPrompt = null;
       });
       return;
     }
-    downloadPortableHtml();
+    showManualInstallHint();
   };
 
   /* ========================================================================
      6. REGISTRO DEL SERVICE WORKER (MODO OFFLINE E INSTALACIÓN PWA)
      ======================================================================== */
-  if (!isPortableBuild && "serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+  if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     });

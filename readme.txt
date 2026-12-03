@@ -6,7 +6,7 @@ ANOTADOR DE TRUCO - DOCUMENTACIÓN Y PENDIENTES
 --------------------------------------------------------------------
 - index.html             -> Estructura principal de la página y metadatos PWA.
 - style.css              -> Estilos visuales, colores claro/oscuro y diseño adaptable.
-- app.js                 -> Lógica del anotador, fósforos SVG, WhatsApp, descarga e instalación.
+- app.js                 -> Lógica del anotador, fósforos SVG, WhatsApp e instalación PWA.
 - manifest.webmanifest   -> Configuración PWA para instalar como app en celular o PC.
 - sw.js                  -> Service Worker para que funcione sin conexión (offline).
 - icons/                 -> Íconos de la app (icon.svg, icon-192.png, icon-512.png).
@@ -32,8 +32,8 @@ A) index.html
   4. Tablero (<main id="board">):
      - Contenedor vacío donde app.js crea las dos columnas ("Nosotros" y "Ellos").
   5. Pie de página (<footer id="installBar">):
-     - Botón funcional (#installBtn) para instalar el acceso directo o descargar
-       el archivo ejecutable portable (Anotador-de-Truco.html).
+     - Botón exclusivo (#installBtn "Instalar app") para instalar la app en el
+       celular o PC.
      - Se oculta automáticamente cuando ya está abierta como app instalada.
   6. Modales:
      - #victoryOverlay: cartel al llegar a 15 o 30 puntos (Nueva partida,
@@ -50,7 +50,7 @@ B) style.css
   4. Tablero y fósforos SVG: dos columnas iguales, nombres editables con ícono
      de lápiz semitransparente (.edit-icon), número grande, cartel "Malas" /
      "Buenas", grilla de fósforos y botones +1, +2, +3 y -1 (para corregir).
-  5. Pie de página: botón de instalación/descarga y mensaje de ayuda.
+  5. Pie de página: botón de instalación PWA y mensaje de ayuda.
   6. Modales: fondo oscuro traslúcido y tarjetas centradas.
   7. Pantallas grandes: limita el ancho a 720px en PC o tablet para que no se
      estire demasiado.
@@ -64,23 +64,22 @@ C) app.js
      deshacer, nueva partida, cambio 15/30 y reinicio en dos toques.
   4. WhatsApp y contactos: arma el texto del resultado, normaliza teléfonos y
      genera enlaces https://wa.me/...
-  5. Instalación y descarga portable:
+  5. Instalación PWA:
      - Si el navegador ofrece instalación nativa PWA (Chrome/Edge en Android o PC
-       sobre HTTPS/localhost), el botón abre el cuadro oficial para crear el
-       acceso directo en el escritorio o pantalla de inicio.
-     - Si el navegador no lo ofrece (Firefox, Safari/iOS, o si rechazaste el
-       cuadro), genera y descarga un archivo único "Anotador-de-Truco.html"
-       (con CSS y JS adentro) que se abre directo con doble clic en PC o desde
-       el celular sin necesidad de internet.
+       sobre HTTPS/localhost), el botón abre el cuadro oficial para instalar la
+       app en la pantalla de inicio o escritorio.
+     - Si el navegador no expone ese cuadro (iPhone/iPad Safari, Firefox, o si se
+       abre sin HTTPS), muestra los pasos exactos para instalarla desde el menú
+       del navegador sin descargar ningún archivo HTML.
   6. Service Worker: registra sw.js cuando se visita desde HTTPS o localhost.
 
 
 3. CÓMO PROBARLO EN TU PC ANTES DE SUBIRLO
 --------------------------------------------------------------------
 Si abrís index.html con doble clic directo desde la carpeta (protocolo file://),
-el anotador funciona para sumar puntos, pero los navegadores bloquean el
-Service Worker, la instalación PWA y la descarga del archivo portable por
-seguridad de archivos locales.
+o desde una IP local sin HTTPS (ej: http://192.168.x.x:8000), el anotador
+funciona para sumar puntos, pero los navegadores bloquean el Service Worker y
+la instalación PWA por seguridad.
 
 Para probarlo completo en tu PC desde esta carpeta:
   1. Abrí una terminal en esta carpeta.
@@ -115,14 +114,11 @@ Para probarlo completo en tu PC desde esta carpeta:
        solo viven mientras la pestaña está abierta. Si recargás la página, el
        botón "Deshacer" arranca deshabilitado hasta el próximo punto.
 
-[ ] 6. Alcance del botón de descarga / archivo ejecutable:
-       Desde una web estática (HTML/JS) los navegadores no permiten generar un
-       .exe de Windows ni un .apk de Android sin un servidor o empaquetador
-       externo (Electron, Capacitor, etc.). Por eso el botón combina:
-       - Instalación nativa PWA (crea el acceso directo real en celular o PC).
-       - Descarga de "Anotador-de-Truco.html" portable (funciona con doble clic).
-       Revisar si con eso te alcanza o si más adelante querés empaquetarlo como
-       app de tienda (.apk / .exe).
+[ ] 6. Requisito HTTPS para instalar en el celular:
+       Android (Chrome/Edge) solo habilita la instalación nativa de la app
+       cuando la página se abre por HTTPS (como GitHub Pages o Netlify) o en
+       localhost en la PC. En iPhone/iPad (Safari) siempre se instala desde
+       Compartir -> Agregar a pantalla de inicio.
 
 [ ] 7. Íconos propios:
        Se crearon íconos simples (5 fósforos dorados sobre verde) en icons/.
@@ -130,6 +126,6 @@ Para probarlo completo en tu PC desde esta carpeta:
        icon-512.png respetando esos nombres y tamaños.
 
 [ ] 8. Probar en dispositivos reales una vez subido a HTTPS:
-       - Android (Chrome): probar botón "Instalar app / acceso directo".
+       - Android (Chrome): probar botón "Instalar app".
        - iPhone / iPad (Safari): probar "Compartir -> Agregar a pantalla de inicio".
-       - PC (Chrome / Edge / Firefox): probar instalación y descarga del .html.
+       - PC (Chrome / Edge): probar instalación desde el botón o barra de URL.

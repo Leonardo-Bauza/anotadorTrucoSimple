@@ -1,4 +1,4 @@
-var CACHE_NAME = "truco-anotador-v3";
+var CACHE_NAME = "truco-anotador-v4";
 var ASSETS = [
   "./",
   "./index.html",
