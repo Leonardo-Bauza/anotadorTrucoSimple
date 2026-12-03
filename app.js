@@ -405,8 +405,10 @@
   var installHint = $("installHint");
   var deferredInstallPrompt = null;
   var isPortableBuild = Boolean(window.__TRUCO_PORTABLE__);
+  var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    Boolean(navigator && navigator.standalone);
 
-  if (isPortableBuild) {
+  if (isPortableBuild || isStandalone) {
     var installBar = $("installBar");
     if (installBar) installBar.hidden = true;
   }
@@ -517,7 +519,8 @@
         if (choice && choice.outcome === "accepted") {
           installHint.textContent = "Instalando acceso directo...";
         } else {
-          downloadPortableHtml();
+          installBtn.textContent = "Descargar copia portable";
+          installHint.textContent = "Instalación cancelada. Si preferís, podés descargar la copia portable.";
         }
         deferredInstallPrompt = null;
       });
@@ -529,7 +532,7 @@
   /* ========================================================================
      6. REGISTRO DEL SERVICE WORKER (MODO OFFLINE E INSTALACIÓN PWA)
      ======================================================================== */
-  if (!isPortableBuild && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  if (!isPortableBuild && "serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     });

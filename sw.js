@@ -1,4 +1,4 @@
-var CACHE_NAME = "truco-anotador-v2";
+var CACHE_NAME = "truco-anotador-v3";
 var ASSETS = [
   "./",
   "./index.html",
@@ -39,17 +39,31 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
+  var requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(event.request).then(function (response) {
-        if (response && response.status === 200 && response.type === "basic") {
-          var copy = response.clone();
-          caches.open(CACHE_NAME).then(function (cache) {
-            cache.put(event.request, copy);
-          });
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.match(event.request).then(function (cached) {
+        var networkFetch = fetch(event.request).then(function (response) {
+          if (response && response.ok && response.type === "basic") {
+            cache.put(event.request, response.clone());
+          }
+          return response;
+        });
+
+        if (cached) {
+          // Revalida en segundo plano sin romper si no hay red
+          event.waitUntil(networkFetch.catch(function () {}));
+          return cached;
         }
-        return response;
+
+        return networkFetch.catch(function () {
+          if (event.request.mode === "navigate") {
+            return cache.match("./index.html");
+          }
+          return Response.error();
+        });
       });
     })
   );
