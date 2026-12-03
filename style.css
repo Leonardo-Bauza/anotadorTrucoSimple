@@ -1,0 +1,466 @@
+/* ==========================================================================
+   1. VARIABLES Y TEMA CLARO / OSCURO
+   ========================================================================== */
+:root {
+  --bg: #12392b;
+  --panel: #1a4a38;
+  --ink: #f2ead3;
+  --muted: #9fbfae;
+  --btn: #255c47;
+  --btn-ink: #f2ead3;
+  --a: #e2b13f;
+  --b: #ee7a62;
+  --line: rgba(242, 234, 211, 0.16);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #e6efe6;
+    --panel: #f7faf5;
+    --ink: #15331f;
+    --muted: #5a7565;
+    --btn: #d3e3d6;
+    --btn-ink: #15331f;
+    --a: #9a6b00;
+    --b: #b8402a;
+    --line: rgba(21, 51, 31, 0.18);
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #12392b;
+  --panel: #1a4a38;
+  --ink: #f2ead3;
+  --muted: #9fbfae;
+  --btn: #255c47;
+  --btn-ink: #f2ead3;
+  --a: #e2b13f;
+  --b: #ee7a62;
+  --line: rgba(242, 234, 211, 0.16);
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   2. RESET Y BASE
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  color: var(--btn-ink);
+  background: var(--btn);
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. ENCABEZADO Y FILA DE PARTIDAS GANADAS
+   ========================================================================== */
+.topbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 4px;
+}
+
+.seg {
+  display: flex;
+  background: var(--btn);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.seg button {
+  background: transparent;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: 9px;
+}
+
+.seg button.on {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.wins-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 12px 8px;
+}
+
+#winsText {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.wins-row .btn-wa {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+
+.btn-wa {
+  background: #25d366;
+  color: #0b2e17;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--a);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   4. TABLERO DE EQUIPOS Y FÓSFOROS SVG
+   ========================================================================== */
+.board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 10px 10px;
+}
+
+.team {
+  background: var(--panel);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 5px solid var(--c);
+}
+
+.team[data-index="0"] {
+  --c: var(--a);
+}
+
+.team[data-index="1"] {
+  --c: var(--b);
+}
+
+.name-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.team-name {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink);
+  font: 600 1.05rem system-ui, sans-serif;
+  text-align: center;
+  padding: 4px 24px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.edit-icon {
+  position: absolute;
+  right: 4px;
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.name-field:focus-within .edit-icon {
+  opacity: 0.85;
+}
+
+.team-score {
+  font: 700 4.2rem / 1 Rockwell, Georgia, "Times New Roman", serif;
+  text-align: center;
+  color: var(--c);
+  margin-top: 6px;
+}
+
+.team-tag {
+  height: 1.2em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+.tally {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: 6px 0;
+  padding: 6px 0;
+}
+
+.tally svg {
+  width: min(64px, 100%);
+  height: auto;
+  color: var(--c);
+}
+
+.btn-add-one {
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: var(--c);
+  color: var(--bg);
+  min-height: 56px;
+  margin-top: 6px;
+}
+
+.add-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.btn-sub-one {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   5. PIE DE PÁGINA (INSTALAR / DESCARGAR ACCESO DIRECTO)
+   ========================================================================== */
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 10px;
+}
+
+.btn-install {
+  width: 100%;
+  max-width: 420px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  border: 1px solid var(--line);
+}
+
+.install-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  min-height: 1em;
+}
+
+.install-hint:empty {
+  display: none;
+}
+
+.app-footer[hidden] {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .app-footer {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   6. MODALES (VICTORIA Y WHATSAPP)
+   ========================================================================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 24, 17, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 20;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay-sheet {
+  align-items: flex-start;
+  padding: 16px;
+  z-index: 30;
+  overflow-y: auto;
+}
+
+.card {
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+  border-top: 6px solid var(--a);
+}
+
+.card h2 {
+  margin: 0 0 6px;
+  font: 700 1.7rem / 1.2 Rockwell, Georgia, serif;
+}
+
+.card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.card button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.sheet {
+  text-align: left;
+  margin: auto 0;
+}
+
+.sheet h2 {
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.wa-preview {
+  white-space: pre-wrap;
+  font: 0.85rem / 1.4 system-ui, sans-serif;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 10px;
+  margin: 0 0 4px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.sheet label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.sheet input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem system-ui, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.action-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  text-decoration: none;
+  margin-top: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-link.btn-wa {
+  background: #25d366;
+  color: #0b2e17;
+  font-weight: 700;
+}
+
+.action-link.off {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: default;
+}
+
+.wa-hint {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   7. AJUSTES PARA PANTALLAS GRANDES (PC / TABLET)
+   ========================================================================== */
+@media (min-width: 720px) {
+  .topbar,
+  .wins-row,
+  .board,
+  .app-footer {
+    width: 100%;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

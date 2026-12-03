@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Anotador de Truco</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Anotador simple de Truco a 15 o 30 puntos, instalable y utilizable sin conexión.">
+
+  <!-- Colores del navegador según tema claro/oscuro -->
+  <meta name="theme-color" content="#12392b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e6efe6" media="(prefers-color-scheme: light)">
+
+  <!-- Soporte PWA y acceso directo en iOS / Android / PC -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Anotador Truco">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Barra superior: deshacer, modalidad (15/30) y reiniciar -->
+  <header class="topbar">
+    <button type="button" id="undoBtn">Deshacer</button>
+    <div class="seg" id="targetSeg" role="group" aria-label="Puntaje objetivo">
+      <button type="button" data-target="15" aria-pressed="false">15</button>
+      <button type="button" data-target="30" aria-pressed="true">30</button>
+    </div>
+    <button type="button" id="resetBtn">Reiniciar</button>
+  </header>
+
+  <!-- Contador de partidas ganadas y botón de WhatsApp -->
+  <div class="wins-row">
+    <div id="winsText" aria-live="polite"></div>
+    <button type="button" id="whatsappBtn" class="btn-wa">Enviar por WhatsApp</button>
+  </div>
+
+  <!-- Tablero principal con los dos equipos (se genera en app.js) -->
+  <main id="board" class="board"></main>
+
+  <!-- Pie con botón funcional para instalar acceso directo o descargar archivo ejecutable portable -->
+  <footer class="app-footer" id="installBar">
+    <button type="button" id="installBtn" class="btn-install">Descargar acceso / Instalar</button>
+    <p id="installHint" class="install-hint" aria-live="polite"></p>
+  </footer>
+
+  <!-- Cartel de victoria -->
+  <div id="victoryOverlay" class="overlay" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <h2 id="victoryTitle"></h2>
+      <p id="victoryScore"></p>
+      <button type="button" id="victoryNewBtn" class="btn-primary">Nueva partida</button>
+      <button type="button" id="victoryWaBtn" class="btn-wa">Enviar por WhatsApp</button>
+      <button type="button" id="victoryUndoBtn">Deshacer último punto</button>
+    </div>
+  </div>
+
+  <!-- Hoja para enviar resultado por WhatsApp -->
+  <div id="whatsappSheet" class="overlay overlay-sheet" hidden>
+    <div class="card sheet" role="dialog" aria-modal="true" aria-label="Enviar por WhatsApp">
+      <h2>Enviar por WhatsApp</h2>
+      <pre id="waPreview" class="wa-preview"></pre>
+
+      <label>
+        Mi número
+        <input id="myPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+54 11 1234 5678">
+      </label>
+      <label>
+        Número del contrincante
+        <input id="opponentPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+54 11 1234 5678">
+      </label>
+
+      <button type="button" id="pickContactBtn" hidden>Elegir de mis contactos</button>
+      <p id="waHint" class="wa-hint" aria-live="polite"></p>
+
+      <a class="action-link btn-wa" id="sendToOpponentLink" target="_blank" rel="noopener">Enviar al contrincante</a>
+      <a class="action-link" id="sendToMeLink" target="_blank" rel="noopener">Enviarme el resultado</a>
+      <a class="action-link" id="sendToAnyLink" target="_blank" rel="noopener">Elegir el chat en WhatsApp</a>
+      <button type="button" id="closeSheetBtn">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
