@@ -7,7 +7,7 @@ ANOTADOR DE TRUCO - DOCUMENTACIÓN Y PENDIENTES
 - index.html             -> Estructura principal de la página y metadatos PWA.
 - style.css              -> Estilos visuales, colores claro/oscuro y diseño adaptable.
 - app.js                 -> Lógica del anotador, fósforos SVG, WhatsApp e instalación PWA.
-- manifest.webmanifest   -> Configuración PWA para instalar como app en celular o PC.
+- manifest.json          -> Configuración PWA para instalar como app en celular o PC.
 - sw.js                  -> Service Worker para que funcione sin conexión (offline).
 - icons/                 -> Íconos de la app (icon.svg, icon-192.png, icon-512.png).
 - anotadorDeTruco.html   -> Tu archivo original intacto (respaldo). Podés borrarlo si querés.
@@ -20,7 +20,7 @@ ANOTADOR DE TRUCO - DOCUMENTACIÓN Y PENDIENTES
 A) index.html
   1. <head>:
      - Configuración móvil (viewport, theme-color claro y oscuro).
-     - Enlaces al manifest.webmanifest, íconos y etiquetas de Apple iOS para
+     - Enlaces al manifest.json, íconos y etiquetas de Apple iOS para
        que se pueda agregar a la pantalla de inicio como acceso directo.
   2. Barra superior (<header class="topbar">):
      - Botón "Deshacer" (#undoBtn).

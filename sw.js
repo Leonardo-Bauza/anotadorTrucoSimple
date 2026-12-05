@@ -1,10 +1,10 @@
-var CACHE_NAME = "truco-anotador-v4";
+var CACHE_NAME = "truco-anotador-v5";
 var ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
-  "./manifest.webmanifest",
+  "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
